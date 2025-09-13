@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Campus Assistant</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        body.light {
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        body.dark {
+            background-color: #222;
+            color: #fff;
+        }
+        body.blue {
+            background-color: #e6f0fa;
+            color: #003087;
+        }
+        .chat-container {
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .chat-container.light {
+            background: white;
+        }
+        .chat-container.dark {
+            background: #333;
+        }
+        .chat-container.blue {
+            background: #f0f8ff;
+        }
+        .header {
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        .header.light {
+            background-color: #007bff;
+        }
+        .header.dark {
+            background-color: #1a73e8;
+        }
+        .header.blue {
+            background-color: #003087;
+        }
+        .chat-history {
+            height: 400px;
+            overflow-y: auto;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .chat-history.light {
+            border-bottom-color: #ddd;
+        }
+        .chat-history.dark {
+            border-bottom-color: #555;
+        }
+        .chat-history.blue {
+            border-bottom-color: #b0c4de;
+        }
+        .message {
+            margin-bottom: 10px;
+            padding: 8px 12px;
+            border-radius: 18px;
+            max-width: 80%;
+        }
+        .user-message {
+            margin-left: auto;
+            text-align: right;
+            color: white;
+        }
+        .user-message.light {
+            background-color: #007bff;
+        }
+        .user-message.dark {
+            background-color: #1a73e8;
+        }
+        .user-message.blue {
+            background-color: #003087;
+        }
+        .bot-message {
+            color: #333;
+        }
+        .bot-message.light {
+            background-color: #e9ecef;
+        }
+        .bot-message.dark {
+            background-color: #444;
+            color: #fff;
+        }
+        .bot-message.blue {
+            background-color: #b0c4de;
+            color: #003087;
+        }
+        .input-container {
+            display: flex;
+            padding: 10px;
+            align-items: center;
+        }
+        #userInput {
+            flex: 1;
+            padding: 10px;
+            border-radius: 20px;
+            outline: none;
+        }
+        #userInput.light {
+            border: 1px solid #ddd;
+            background-color: #fff;
+        }
+        #userInput.dark {
+            border: 1px solid #555;
+            background-color: #333;
+            color: #fff;
+        }
+        #userInput.blue {
+            border: 1px solid #b0c4de;
+            background-color: #f0f8ff;
+            color: #003087;
+        }
+        #sendBtn, #voiceBtn, #qrBtn, #locationBtn {
+            margin-left: 10px;
+            padding: 10px 20px;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        #sendBtn.light, #sendBtn.blue {
+            background-color: #007bff;
+        }
+        #sendBtn.dark {
+            background-color: #1a73e8;
+        }
+        #voiceBtn {
+            background-color: #28a745;
+        }
+        #voiceBtn.dark {
+            background-color: #218838;
+        }
+        #qrBtn {
+            background-color: #ff6f00;
+        }
+        #qrBtn.dark {
+            background-color: #e65c00;
+        }
+        #locationBtn {
+            background-color: #6f42c1;
+        }
+        #locationBtn.dark {
+            background-color: #5a32a3;
+        }
+        #sendBtn:hover {
+            background-color: #0056b3;
+        }
+        #voiceBtn:hover {
+            background-color: #218838;
+        }
+        #qrBtn:hover {
+            background-color: #e65c00;
+        }
+        #locationBtn:hover {
+            background-color: #5a32a3;
+        }
+        .navigation {
+            padding: 10px;
+            text-align: center;
+        }
+        .navigation.light {
+            background-color: #f8f9fa;
+        }
+        .navigation.dark {
+            background-color: #2c2c2c;
+        }
+        .navigation.blue {
+            background-color: #e6f0fa;
+        }
+        .nav-btn {
+            margin: 0 5px;
+            padding: 5px 10px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .nav-btn.light, .nav-btn.blue {
+            background-color: #007bff;
+        }
+        .nav-btn.dark {
+            background-color: #1a73e8;
+        }
+        .nav-btn:hover {
+            background-color: #0056b3;
+        }
+        .rsvp-btn {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .rsvp-btn:hover {
+            background-color: #218838;
+        }
+        .status-indicator {
+            color: green;
+            font-size: 0.9em;
+            margin-left: 10px;
+        }
+        #qrModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        #qrModalContent {
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        #qrModalContent.light {
+            background: white;
+        }
+        #qrModalContent.dark {
+            background: #333;
+        }
+        #qrModalContent.blue {
+            background: #f0f8ff;
+        }
+        #qrVideo {
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #ddd;
+        }
+        #closeQrBtn {
+            margin-top: 10px;
+            padding: 10px 20px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #closeQrBtn:hover {
+            background-color: #c82333;
+        }
+        #themeSelector {
+            margin: 10px;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        .progress-container {
+            margin: 10px 0;
+            width: 100%;
+        }
+        .progress-bar {
+            height: 20px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s;
+        }
+        .progress-fill.light {
+            background-color: #007bff;
+        }
+        .progress-fill.dark {
+            background-color: #1a73e8;
+        }
+        .progress-fill.blue {
+            background-color: #003087;
+        }
+    </style>
+</head>
+<body class="light">
+    <div class="chat-container light">
+        <div class="header light">
+            <h2>Smart Campus Assistant</h2>
+            <p>Your AI-powered guide to campus life</p>
+        </div>
+        <div class="navigation light">
+            <button class="nav-btn light" onclick="showModule('schedules')">Schedules</button>
+            <button class="nav-btn light" onclick="showModule('facilities')">Facilities</button>
+            <button class="nav-btn light" onclick="showModule('dining')">Dining</button>
+            <button class="nav-btn light" onclick="showModule('library')">Library</button>
+            <button class="nav-btn light" onclick="showModule('admin')">Admin</button>
+            <button class="nav-btn light" onclick="showModule('study')">Study Hours</button>
+            <button class="nav-btn light" onclick="startChat()">Chat</button>
+            <select id="themeSelector" onchange="changeTheme(this.value)">
+                <option value="light">Light Theme</option>
+                <option value="dark">Dark Theme</option>
+                <option value="blue">Blue Theme</option>
+            </select>
+        </div>
+        <div id="moduleDisplay" style="padding: 20px; display: none;"></div>
+        <div id="chatHistory" class="chat-history light" style="display: none;"></div>
+        <div class="input-container" id="inputContainer" style="display: none;">
+            <input type="text" id="userInput" class="light" placeholder="Ask me anything about campus..." onkeypress="handleKeyPress(event)">
+            <button id="sendBtn" class="light">Send</button>
+            <button id="voiceBtn">Voice</button>
+            <button id="qrBtn">Scan QR</button>
+            <button id="locationBtn">Locate Me</button>
+        </div>
+    </div>
+    <div id="qrModal">
+        <div id="qrModalContent" class="light">
+            <video id="qrVideo" autoplay></video>
+            <button id="closeQrBtn">Close Scanner</button>
+        </div>
+    </div>
+
+    <script>
+        // Campus Database with study hours module
+        const campusDB = {
+            schedules: {
+                title: "Academic Schedules",
+                info: [
+                    "Fall Semester: September 1 - December 15, 2025",
+                    "Spring Semester: January 15 - May 10, 2026",
+                    "Midterms: October 15-20, 2025",
+                    "Finals: December 10-15, 2025",
+                    "Class registration opens: August 1, 2025"
+                ],
+                events: [
+                    { name: "Welcome Week", date: "September 1-5, 2025", rsvp: false, qrCode: "event_welcome_2025", location: { lat: 40.7128, lon: -74.0060 } },
+                    { name: "Career Fair", date: "October 10, 2025", rsvp: false, qrCode: "event_career_2025", location: { lat: 40.7129, lon: -74.0059 } }
+                ]
+            },
+            facilities: {
+                title: "Facility Timings",
+                info: [
+                    "Gym: Mon-Fri 6AM-10PM, Sat-Sun 8AM-8PM",
+                    "Pool: Mon-Fri 7AM-9PM, Closed weekends",
+                    "Computer Lab: 24/7 access with student ID",
+                    "Study Rooms: Book via app, available 8AM-11PM"
+                ],
+                status: {
+                    gym: { available: true, capacity: "70% (30/50 spots)", qrCode: "facility_gym_access", location: { lat: 40.7127, lon: -74.0061 } },
+                    pool: { available: true, capacity: "50% (10/20 spots)", qrCode: "facility_pool_access", location: { lat: 40.7126, lon: -74.0062 } },
+                    studyRooms: { available: true, capacity: "3 rooms free", qrCode: "facility_study_room", location: { lat: 40.7128, lon: -74.0058 } }
+                }
+            },
+            dining: {
+                title: "Dining Services",
+                info: [
+                    "Main Cafeteria: Mon-Fri 7AM-8PM, Sat-Sun 10AM-6PM. Menu: Burgers, salads, vegan options",
+                    "Food Truck Row: Daily 11AM-3PM, rotating vendors",
+                    "Meal Plan: Unlimited for $2,500/semester",
+                    "Allergies: Notify staff; gluten-free station available"
+                ],
+                preferences: ["vegan", "gluten-free", "quick"],
+                qrCode: "dining_payment",
+                location: { lat: 40.7125, lon: -74.0063 }
+            },
+            library: {
+                title: "Library Services",
+                info: [
+                    "Hours: Mon-Thu 8AM-12AM, Fri 8AM-10PM, Sat-Sun 10AM-8PM",
+                    "Borrowing: 20 books for 4 weeks, overdue fine $1/day",
+                    "Quiet Zone: 2nd floor, no phones",
+                    "Tutoring: Schedule online for math, writing support"
+                ],
+                status: { available: true, capacity: "80% (160/200 seats)", qrCode: "library_access", location: { lat: 40.7129, lon: -74.0062 } }
+            },
+            admin: {
+                title: "Administrative Procedures",
+                info: [
+                    "ID Replacement: Visit Student Services, $10 fee, Mon-Fri 9AM-4PM",
+                    "Course Drop: Deadline October 1, 2025; use portal",
+                    "Financial Aid: Apply via FAFSA, deadlines March 1",
+                    "Health Services: Walk-ins for minor issues, appointments required for counseling"
+                ],
+                location: { lat: 40.7124, lon: -74.0064 }
+            },
+            study: {
+                title: "Study Hours Tracker",
+                goal: 5, // Default goal: 5 hours/day
+                hoursToday: 0,
+                log: [] // Array of {date, hours}
+            }
+        };
+
+        // Query processing with study hours support
+        const queryProcessor = {
+            keywords: {
+                schedules: ['schedule', 'class', 'semester', 'exam', 'midterm', 'final', 'registration', 'event', 'nearby event'],
+                facilities: ['gym', 'pool', 'lab', 'study room', 'facility', 'status', 'nearby facility'],
+                dining: ['food', 'dining', 'cafeteria', 'meal', 'menu', 'allergy', 'vegan', 'gluten-free', 'nearby dining'],
+                library: ['library', 'book', 'borrow', 'tutor', 'quiet', 'study', 'nearby library'],
+                admin: ['id', 'drop', 'aid', 'health', 'admin', 'procedure', 'nearby admin'],
+                study: ['study hours', 'log hours', 'study progress', 'study goal']
+            },
+            default: "I'm here to help with campus info! Try asking about schedules, facilities, dining, library, admin, or study hours. You can also scan a QR code, use 'Locate Me', or change the theme!"
+        };
+
+        function categorizeQuery(query) {
+            query = query.toLowerCase();
+            for (let category in queryProcessor.keywords) {
+                if (queryProcessor.keywords[category].some(keyword => query.includes(keyword))) {
+                    return category;
+                }
+            }
+            return 'default';
+        }
+
+        function recommendDining(query) {
+            const preferences = campusDB.dining.preferences;
+            let recommendation = "";
+            if (query.toLowerCase().includes('vegan')) {
+                recommendation = "Try the Main Cafeteria for vegan options like plant-based burgers and salads!";
+            } else if (query.toLowerCase().includes('gluten-free')) {
+                recommendation = "The Main Cafeteria has a dedicated gluten-free station.";
+            } else if (query.toLowerCase().includes('quick')) {
+                recommendation = "Visit Food Truck Row for quick bites, open 11AM-3PM daily.";
+            }
+            return recommendation;
+        }
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3; // Earth's radius in meters
+            const φ1 = lat1 * Math.PI / 180;
+            const φ2 = lat2 * Math.PI / 180;
+            const Δφ = (lat2 - lat1) * Math.PI / 180;
+            const Δλ = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+                      Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c; // Distance in meters
+        }
+
+        function getNearbyServices(userLat, userLon) {
+            let response = "Nearby Campus Services:\n";
+            const services = [
+                { name: "Main Cafeteria", category: "dining", location: campusDB.dining.location },
+                { name: "Library", category: "library", location: campusDB.library.location },
+                { name: "Gym", category: "facilities", location: campusDB.facilities.status.gym.location },
+                { name: "Pool", category: "facilities", location: campusDB.facilities.status.pool.location },
+                { name: "Study Rooms", category: "facilities", location: campusDB.facilities.status.studyRooms.location },
+                { name: "Student Services", category: "admin", location: campusDB.admin.location },
+                ...campusDB.schedules.events.map(event => ({
+                    name: event.name, category: "schedules", location: event.location
+                }))
+            ];
+
+            services.forEach(service => {
+                const distance = calculateDistance(userLat, userLon, service.location.lat, service.location.lon);
+                response += `- ${service.name} (${service.category}): ${Math.round(distance)} meters away\n`;
+                response += `  Directions: Head towards ${service.name} located at (${service.location.lat}, ${service.location.lon})\n`;
+            });
+            return response;
+        }
+
+        function logStudyHours(hours) {
+            const today = new Date().toISOString().split('T')[0];
+            const study = campusDB.study;
+            const existingLog = study.log.find(log => log.date === today);
+            if (existingLog) {
+                existingLog.hours += hours;
+            } else {
+                study.log.push({ date: today, hours });
+            }
+            study.hoursToday = study.log.find(log => log.date === today)?.hours || 0;
+            localStorage.setItem('studyLog', JSON.stringify(study.log));
+            return `Logged ${hours} study hours for today. Total today: ${study.hoursToday}/${study.goal} hours.`;
+        }
+
+        function getStudyProgress() {
+            const study = campusDB.study;
+            const today = new Date().toISOString().split('T')[0];
+            const hoursToday = study.log.find(log => log.date === today)?.hours || 0;
+            const progress = (hoursToday / study.goal) * 100;
+            return `Study Progress for ${today}:\n- Hours studied: ${hoursToday}/${study.goal} hours\n- Progress: ${Math.round(progress)}%`;
+        }
+
+        function processQrCode(qrData, userLat, userLon) {
+            let response = "QR Code scanned: ";
+            for (let category in campusDB) {
+                if (campusDB[category].qrCode === qrData) {
+                    if (category === 'dining') {
+                        const distance = calculateDistance(userLat, userLon, campusDB.dining.location.lat, campusDB.dining.location.lon);
+                        if (distance > 100) return "Please scan the QR code at the dining location.";
+                        return response + "Dining payment processed successfully!";
+                    }
+                }
+                if (campusDB[category].events) {
+                    const event = campusDB[category].events.find(e => e.qrCode === qrData);
+                    if (event) {
+                        const distance = calculateDistance(userLat, userLon, event.location.lat, event.location.lon);
+                        if (distance > 100) return "Please scan the QR code at the event location.";
+                        event.rsvp = true;
+                        return response + `Checked in for ${event.name} on ${event.date}!`;
+                    }
+                }
+                if (campusDB[category].status) {
+                    for (let facility in campusDB[category].status) {
+                        if (campusDB[category].status[facility].qrCode === qrData) {
+                            const distance = calculateDistance(userLat, userLon, campusDB[category].status[facility].location.lat, campusDB[category].status[facility].location.lon);
+                            if (distance > 100) return `Please scan the QR code at the ${facility} location.`;
+                            return response + `Access granted to ${facility.charAt(0).toUpperCase() + facility.slice(1)}! Current status: ${campusDB[category].status[facility].capacity}`;
+                        }
+                    }
+                }
+            }
+            return "Invalid QR code. Please try another.";
+        }
+
+        function getResponse(query, userLat = null, userLon = null) {
+            const category = categorizeQuery(query);
+            if (category === 'default') {
+                return queryProcessor.default;
+            }
+            if (category === 'study') {
+                if (query.toLowerCase().includes('log hours')) {
+                    const hoursMatch = query.match(/(\d+(\.\d+)?)/);
+                    const hours = hoursMatch ? parseFloat(hoursMatch[0]) : 0;
+                    if (hours > 0) {
+                        return logStudyHours(hours);
+                    } else {
+                        return "Please specify the number of hours to log (e.g., 'log 2 study hours').";
+                    }
+                } else if (query.toLowerCase().includes('study progress')) {
+                    return getStudyProgress();
+                } else {
+                    return `Study Hours Tracker:\n- Today's progress: ${campusDB.study.hoursToday}/${campusDB.study.goal} hours\n- Use 'log X study hours' to add hours or 'show study progress' to view details.`;
+                }
+            }
+            const module = campusDB[category];
+            let response = `Here's info on ${module.title}:\n`;
+            module.info.forEach(item => response += `- ${item}\n`);
+            if (module.events) {
+                response += `\nUpcoming Events (RSVP available):\n`;
+                module.events.forEach(event => {
+                    response += `- ${event.name} (${event.date})${event.rsvp ? ' [RSVP Confirmed]' : ''}${userLat ? `, ${Math.round(calculateDistance(userLat, userLon, event.location.lat, event.location.lon))}m away` : ''}\n`;
+                });
+            }
+            if (module.status) {
+                response += `\nReal-Time Status:\n`;
+                for (let facility in module.status) {
+                    response += `- ${facility.charAt(0).toUpperCase() + facility.slice(1)}: ${module.status[facility].available ? 'Available' : 'Unavailable'} (${module.status[facility].capacity})${userLat ? `, ${Math.round(calculateDistance(userLat, userLon, module.status[facility].location.lat, module.status[facility].location.lon))}m away` : ''}\n`;
+                }
+            }
+            if (category === 'dining') {
+                const recommendation = recommendDining(query);
+                if (recommendation) {
+                    response += `\nRecommendation: ${recommendation}${userLat ? ` (${Math.round(calculateDistance(userLat, userLon, campusDB.dining.location.lat, campusDB.dining.location.lon))}m away)` : ''}\n`;
+                }
+            }
+            if (query.toLowerCase().includes('rsvp') && module.events) {
+                const eventName = module.events.find(e => query.toLowerCase().includes(e.name.toLowerCase()));
+                if (eventName) {
+                    eventName.rsvp = true;
+                    response += `\nRSVP confirmed for ${eventName.name}!${userLat ? ` It's ${Math.round(calculateDistance(userLat, userLon, eventName.location.lat, eventName.location.lon))}m away.` : ''}`;
+                }
+            }
+            if (query.toLowerCase().includes('nearby')) {
+                if (userLat && userLon) {
+                    response += `\n${getNearbyServices(userLat, userLon)}`;
+                } else {
+                    response += `\nPlease use the 'Locate Me' button to find nearby services.`;
+                }
+            }
+            return response;
+        }
+
+        function showModule(category) {
+            document.getElementById('chatHistory').style.display = 'none';
+            document.getElementById('inputContainer').style.display = 'none';
+            document.getElementById('moduleDisplay').style.display = 'block';
+            const module = campusDB[category];
+            let html = `<h3>${module.title}</h3><ul>`;
+            module.info?.forEach(item => html += `<li>${item}</li>`);
+            if (module.events) {
+                html += `<h4>Upcoming Events</h4><ul>`;
+                module.events.forEach(event => {
+                    html += `<li>${event.name} (${event.date}) ${event.rsvp ? '<span class="status-indicator">RSVP Confirmed</span>' : `<button class="rsvp-btn" onclick="rsvpEvent('${event.name}')">RSVP</button>`}</li>`;
+                });
+                html += `</ul>`;
+            }
+            if (module.status) {
+                html += `<h4>Real-Time Status</h4><ul>`;
+                for (let facility in module.status) {
+                    html += `<li>${facility.charAt(0).toUpperCase() + facility.slice(1)}: ${module.status[facility].available ? 'Available' : 'Unavailable'} (${module.status[facility].capacity})</li>`;
+                }
+                html += `</ul>`;
+            }
+            if (category === 'study') {
+                const progress = (campusDB.study.hoursToday / campusDB.study.goal) * 100;
+                html += `<h4>Today's Progress</h4>`;
+                html += `<p>Hours studied: ${campusDB.study.hoursToday}/${campusDB.study.goal} hours</p>`;
+                html += `<div class="progress-container"><div class="progress-bar"><div class="progress-fill ${currentTheme}" style="width: ${progress}%"></div></div></div>`;
+                html += `<p><em>Log hours via chat (e.g., 'log 2 study hours')</em></p>`;
+            }
+            html += `</ul><p><em>Ask the chatbot, scan a QR code, use 'Locate Me', or change the theme for more details!</em></p>`;
+            document.getElementById('moduleDisplay').innerHTML = html;
+        }
+
+        function rsvpEvent(eventName) {
+            const event = campusDB.schedules.events.find(e => e.name === eventName);
+            if (event) {
+                event.rsvp = true;
+                showModule('schedules');
+                addMessage(`RSVP confirmed for ${eventName}!`, 'bot');
+            }
+        }
+
+        function startChat() {
+            document.getElementById('moduleDisplay').style.display = 'none';
+            document.getElementById('chatHistory').style.display = 'block';
+            document.getElementById('inputContainer').style.display = 'flex';
+            addMessage("Hi! I'm your Smart Campus Assistant. Ask about schedules, facilities, dining, library, admin, or study hours. Try 'RSVP for Career Fair', 'vegan dining', 'nearby dining', 'log 2 study hours', or use 'Locate Me', 'Scan QR', or change the theme!", 'bot');
+        }
+
+        function addMessage(text, sender) {
+            const chatHistory = document.getElementById('chatHistory');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message ${currentTheme}`;
+            messageDiv.textContent = text;
+            chatHistory.appendChild(messageDiv);
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            addMessage(query, 'user');
+            input.value = '';
+
+            setTimeout(() => {
+                const response = getResponse(query, currentLocation.lat, currentLocation.lon);
+                addMessage(response, 'bot');
+            }, 500);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Voice Input Support
+        let recognition = null;
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('userInput').value = transcript;
+                sendMessage();
+            };
+
+            recognition.onerror = function(event) {
+                addMessage("Voice input error. Please try again.", 'bot');
+            };
+        }
+
+        function startVoiceInput() {
+            if (recognition) {
+                recognition.start();
+                addMessage("Listening... Speak your query!", 'bot');
+            } else {
+                addMessage("Voice input not supported in this browser.", 'bot');
+            }
+        }
+
+        // QR Code Scanner
+        let videoStream = null;
+        let currentLocation = { lat: null, lon: null };
+        function startQrScanner() {
+            const video = document.getElementById('qrVideo');
+            document.getElementById('qrModal').style.display = 'flex';
+            document.getElementById('chatHistory').style.display = 'block';
+            document.getElementById('inputContainer').style.display = 'flex';
+            document.getElementById('moduleDisplay').style.display = 'none';
+
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+                .then(stream => {
+                    videoStream = stream;
+                    video.srcObject = stream;
+                    video.play();
+                    scanQrCode();
+                })
+                .catch(err => {
+                    addMessage("Camera access denied. Please allow camera permissions.", 'bot');
+                    stopQrScanner();
+                });
+        }
+
+        function scanQrCode() {
+            const video = document.getElementById('qrVideo');
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            function tick() {
+                if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                    context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                    const code = jsQR(imageData.data, imageData.width, imageData.height);
+                    if (code) {
+                        const response = processQrCode(code.data, currentLocation.lat, currentLocation.lon);
+                        addMessage(response, 'bot');
+                        stopQrScanner();
+                        return;
+                    }
+                }
+                requestAnimationFrame(tick);
+            }
+            tick();
+        }
+
+        function stopQrScanner() {
+            if (videoStream) {
+                videoStream.getTracks().forEach(track => track.stop());
+                videoStream = null;
+            }
+            document.getElementById('qrModal').style.display = 'none';
+        }
+
+        // Location Support
+        function getUserLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    position => {
+                        currentLocation.lat = position.coords.latitude;
+                        currentLocation.lon = position.coords.longitude;
+                        const response = `Location detected! You're at (${currentLocation.lat.toFixed(4)}, ${currentLocation.lon.toFixed(4)}).\n${getNearbyServices(currentLocation.lat, currentLocation.lon)}`;
+                        addMessage(response, 'bot');
+                        document.getElementById('chatHistory').style.display = 'block';
+                        document.getElementById('inputContainer').style.display = 'flex';
+                        document.getElementById('moduleDisplay').style.display = 'none';
+                    },
+                    error => {
+                        addMessage("Location access denied. Please allow location permissions to find nearby services.", 'bot');
+                    }
+                );
+            } else {
+                addMessage("Geolocation not supported in this browser.", 'bot');
+            }
+        }
+
+        // Theme Management
+        let currentTheme = localStorage.getItem('theme') || 'light';
+        function changeTheme(theme) {
+            currentTheme = theme;
+            localStorage.setItem('theme', theme);
+            document.body.className = theme;
+            document.querySelector('.chat-container').className = `chat-container ${theme}`;
+            document.querySelector('.header').className = `header ${theme}`;
+            document.querySelector('.chat-history').className = `chat-history ${theme}`;
+            document.querySelector('.navigation').className = `navigation ${theme}`;
+            document.querySelector('#userInput').className = theme;
+            document.querySelector('#sendBtn').className = theme;
+            document.querySelector('#qrModalContent').className = theme;
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.className = `nav-btn ${theme}`);
+            document.querySelectorAll('.message').forEach(msg => {
+                msg.className = `message ${msg.classList.contains('user-message') ? 'user-message' : 'bot-message'} ${theme}`;
+            });
+            showModule(currentModule || 'schedules'); // Refresh module display
+        }
+
+        // Initialize
+        let currentModule = null;
+        document.getElementById('themeSelector').value = currentTheme;
+        changeTheme(currentTheme);
+        campusDB.study.log = JSON.parse(localStorage.getItem('studyLog')) || [];
+        const today = new Date().toISOString().split('T')[0];
+        campusDB.study.hoursToday = campusDB.study.log.find(log => log.date === today)?.hours || 0;
+        document.getElementById('moduleDisplay').style.display = 'none';
+        document.getElementById('chatHistory').style.display = 'none';
+        document.getElementById('inputContainer').style.display = 'none';
+    </script>
+</body>
+</html>
